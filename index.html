@@ -872,6 +872,34 @@ body #v-todos .tcr b{color:var(--ink)}
 @media (min-width:600px){#tmodal{align-items:center}#tbox{border-radius:20px}}
 body #v-todos button.tcl{display:flex;width:100%;align-items:center;gap:10px;margin:0 0 8px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer}
 body #v-todos button.tcl:active{background:var(--paper)}
+.pyseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:10px 0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.pyseg button{border:0;border-radius:9px;padding:10px;font:800 .9rem/1.1 Manrope,Inter,system-ui,sans-serif;background:none;color:var(--mute)}
+.pyseg button[aria-pressed=true]{background:var(--tc,#243649);color:#fff}
+.simc{margin-top:12px;padding:12px;border:1px solid var(--line);border-left:4px solid var(--gc,#243649);border-radius:14px;background:var(--surface)}
+.simc header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.simc header b{font:800 .98rem/1.2 Manrope,Inter,system-ui,sans-serif}
+.simc header span{font-size:.78rem;color:var(--mute)}
+.simc table,.simd table{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums}
+.simc th,.simc td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line)}
+.simc thead th{font-size:.7rem;color:var(--mute);font-weight:700}
+.simc th:first-child{text-align:left}
+.simc tfoot th,.simc tfoot td{border-bottom:0;border-top:2px solid var(--ink);font-weight:800;font-size:.92rem}
+.simbar{position:relative;display:flex;height:10px;margin-top:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.simbar i{display:block;height:100%;background:var(--gc)}
+.simbar i.p{opacity:.45}
+.simbar u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.siml{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:.8rem}
+.simf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:.82rem}
+.simf .l{display:block;font-size:.7rem;color:var(--mute);font-weight:700}
+.simf .ok{font-weight:800}
+.simd{margin-top:16px}
+.simd h3{margin:0 0 6px;font:800 .95rem/1.2 Manrope,Inter,system-ui,sans-serif}
+.simh,.simd tr{display:grid;grid-template-columns:1fr 76px 92px;gap:6px;align-items:start}
+.simh{font-size:.7rem;font-weight:700;color:var(--mute)}
+.simh span+span{text-align:right}
+.simd h4{margin:10px 0 2px;font-size:.82rem;border-left:4px solid var(--gc);padding-left:8px}
+.simd th,.simd td{padding:6px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:600;min-width:0}
+.simd th{text-align:left;font-size:.78rem}
 /* selector propio */
 select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2300798c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px!important}
 #ddscrim{position:fixed;inset:0;z-index:99998;background:rgba(8,28,36,.5);animation:ddf .16s ease-out}
@@ -2230,12 +2258,13 @@ function pyCr(it){return state.credits.find(c=>String(c.op)===String(it.op));}
 function pyCalc(it){const cr=pyCr(it);if(!cr)return null;const cf=capFor(cr,it.tipo);const cap=it.cap!=null&&it.cap!==''?+it.cap:cf.cap;const k=payCalc(cr,cap,+it.monto||0);return {cr,cap,est:cf.est&&(it.cap==null||it.cap===''),desc:k.desc,cont:k.cont};}
 function pyDef(cr,t){
   t=t||'1';
-  if(t==='C')return Math.round(cr.mc!=null?adjust(cr.mc):(cr.saldo||0));
+  const r2=v=>Math.round((v||0)*100)/100;
+  if(t==='C')return r2(cr.mc!=null?cr.mc:cr.saldo);
   const m=cr.m&&cr.m[(+t)-1];
-  if(m!=null)return adjust(m);
-  return Math.round(capFor(cr,t).cap||0);
+  if(m!=null)return r2(m);
+  return r2(capFor(cr,t).cap);
 }
-function pyFill(){let ch=false;proy.items.forEach(it=>{if(it.mEdit)return;if(it.monto===''||it.monto==null){const cr=pyCr(it);if(cr){const d=pyDef(cr,it.tipo||'1');if(d>0){it.monto=String(d);ch=true;}}}});return ch;}
+function pyFill(){let ch=false;proy.items.forEach(it=>{if(it.mEdit||cobros[it.op])return;const cr=pyCr(it);if(cr){const d=pyDef(cr,it.tipo||'1');if(d>0&&String(it.monto)!==String(d)){it.monto=String(d);ch=true;}}});return ch;}
 function pyHas(cl){return cl.credits.some(c=>proy.items.some(i=>String(i.op)===String(c.op)));}
 function pyPush(dni){
   const cl=state.clients.find(c=>c.dni===dni);if(!cl)return null;
@@ -2262,14 +2291,14 @@ function pyCard(it,i){
     '<div class="pt" data-py="toggle" role="button" tabindex="0" aria-expanded="'+open+'"><div class="pi"><div class="nm">'+esc(cl?cl.nombre:it.dni)+(rec?' <span class="pybadge">Pagado</span>':'')+'</div><div class="mt">'+esc(cr.dir||'Sin dirección')+(cr.dist?', '+esc(cr.dist):'')+'</div>'+
     (open?'<div class="mt">DNI '+esc(it.dni)+', op. '+esc(cr.op)+', saldo '+m0(cr.saldo)+'</div>':'')+'</div>'+
     '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>'+
-    (open?'':'<div class="sm" data-py="toggle"><span>'+esc(tl)+(hasM?', pago '+m0(+it.monto):', sin monto')+'</span><b>'+(hasM?m0(k.cont):'—')+'</b></div><div class="pyp">'+payBtn+'</div>')+
+    (open?'':'<div class="sm" data-py="toggle"><span>'+esc(tl)+(hasM?', pago '+m2(+it.monto):', sin monto')+'</span><b>'+(hasM?m0(k.cont):'—')+'</b></div><div class="pyp">'+payBtn+'</div>')+
     (open?'<div class="pb">'+
     (multi?'<div class="mt"><button type="button" class="btn sm" data-py="credit" data-i="'+i+'">Cambiar de crédito ('+(cl.credits.findIndex(c=>String(c.op)===String(cr.op))+1)+'/'+cl.credits.length+')</button></div>':'')+
     '<div class="g2"><label><span>Pagará</span><select data-pk="tipo">'+payOpts(cr).map(([v,l])=>'<option value="'+v+'"'+(it.tipo===v?' selected':'')+'>'+(v==='C'?l:l+' ('+cuotaTxt((cr.cpag!=null?cr.cpag:0)+1,+v)+')')+'</option>').join('')+'</select></label>'+
     '<label><span>'+(it.tipo==='C'?'Saldo a cancelar (S/)':'Cuota capital (S/)')+'</span><input data-pk="cap" inputmode="decimal" autocomplete="off" value="'+(it.cap!=null&&it.cap!==''?esc(String(it.cap)):String(k.cap||''))+'"></label>'+
     '<label><span>Monto a pagar (S/)</span><input data-pk="monto" inputmode="decimal" autocomplete="off" placeholder="0" value="'+esc(String(it.monto||''))+'"></label>'+
     '<label><span>Fecha de pago</span><input data-pk="fecha" type="date" value="'+esc(it.fecha||'')+'"></label></div>'+
-    (!it.mEdit&&hasM?'<p class="pyh" style="margin:8px 0 0">Monto sugerido: '+(it.tipo==='C'?'cancelación':(it.tipo==='1'?'1 cuota':it.tipo+' cuotas'))+(cr.m&&it.tipo!=='C'&&cr.m[(+it.tipo||1)-1]!=null?' con campaña':', cuota capital estimada')+'. Puede cambiarlo.</p>':'')+
+    (!it.mEdit&&hasM?'<p class="pyh" style="margin:8px 0 0">Monto sugerido: '+(it.tipo==='C'?'cancelación':(it.tipo==='1'?'1 cuota':it.tipo+' cuotas'))+(cr.m&&it.tipo!=='C'&&cr.m[(+it.tipo||1)-1]!=null?' con campaña, sin redondeo':', cuota capital estimada')+'. Puede cambiarlo.</p>':'')+
     '<div class="res"><span>Descuento <b data-r="desc">'+m0(k.desc)+'</b>'+(k.est?'<br>Cuota estimada, puede corregirla':'')+'</span><span style="text-align:right">Saldo contenido<br><b data-r="cont">'+m0(k.cont)+'</b></span></div>'+
     '<div class="pyp">'+payBtn+'</div><div class="pyx"><button type="button" class="btn sm" data-py="min">Minimizar</button><button type="button" class="btn sm" data-py="del" data-i="'+i+'">Quitar cliente</button></div></div>':'')+
     '</div>';
@@ -2281,8 +2310,46 @@ function pyGroups(onlyM){
   return out.filter(g=>g.rows.length);
 }
 let pyFil='all';
+let pyView='list';
+function pyViewSync(){
+  document.querySelectorAll('#yseg [data-pv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pv===pyView));
+  const l=$('#ylist'),m=$('#ysim');if(l)l.hidden=pyView!=='list';if(m)m.hidden=pyView!=='sim';
+}
+function pySim(){
+  const box=$('#ysim');if(!box)return;
+  const A=contStats().S,P={};GROUPS.forEach(g=>P[g.id]={cont:0,rec:0,list:[]});
+  const seen={};let otras=0;
+  proy.items.forEach(it=>{if(!(+it.monto>0)||cobros[it.op]||seen[it.op])return;const k=pyCalc(it);if(!k)return;seen[it.op]=1;const g=groupOf(k.cr.calif);
+    if(!P[g]){otras++;return;}
+    const cl=state.clients.find(c=>c.dni===it.dni);P[g].cont+=k.cont;P[g].rec+=+it.monto;P[g].list.push({nm:cl?cl.nombre:it.dni,m:+it.monto,c:k.cont});});
+  const pc=(v,t)=>t?v/t*100:0;
+  const gap=(v,t)=>v>=t-0.5?'<span class="ok">Meta cumplida, excede '+m0(v-t)+'</span>':'<span>Falta <b>'+m0(t-v)+'</b></span>';
+  let ac=0,ar=0,pcn=0,prc=0,sal=0,mc=0,mr=0,np=0;
+  const cards=GROUPS.map(g=>{
+    const a=A[g.id],p=P[g.id],tc=a.cont+p.cont,tr=a.rec+p.rec,meta=metas[g.id],rm=metas[RK[g.id]],mS=a.saldo*meta/100,rS=a.saldo*rm/100;
+    ac+=a.cont;ar+=a.rec;pcn+=p.cont;prc+=p.rec;sal+=a.saldo;mc+=mS;mr+=rS;np+=p.list.length;
+    const w1=Math.min(100,pc(a.cont,a.saldo)),w2=Math.max(0,Math.min(100-w1,pc(p.cont,a.saldo)));
+    return '<article class="simc" style="--gc:'+g.col+'"><header><b>'+g.name+'</b><span>Saldo '+m0(a.saldo)+'</span></header>'+
+      '<table><thead><tr><th></th><th>Contención</th><th>Recaudo</th></tr></thead><tbody>'+
+      '<tr><th scope="row">Actual ('+a.np+')</th><td>'+m0(a.cont)+'</td><td>'+m2(a.rec)+'</td></tr>'+
+      '<tr><th scope="row">Proyectado ('+p.list.length+')</th><td>+ '+m0(p.cont)+'</td><td>+ '+m2(p.rec)+'</td></tr></tbody>'+
+      '<tfoot><tr><th scope="row">Simulado</th><td>'+m0(tc)+'</td><td>'+m2(tr)+'</td></tr></tfoot></table>'+
+      '<div class="simbar" role="img" aria-label="Contención simulada '+fmt(pc(tc,a.saldo),1)+'%, meta '+fmt(meta,1)+'%"><i style="width:'+w1+'%"></i><i class="p" style="width:'+w2+'%"></i><u style="left:calc('+Math.min(100,meta)+'% - 1px)"></u></div>'+
+      '<div class="siml"><span>Contención <b>'+fmt(pc(a.cont,a.saldo),1)+'% → '+fmt(pc(tc,a.saldo),1)+'%</b></span><span>Meta '+fmt(meta,1)+'%</span></div>'+
+      '<div class="simf"><div><span class="l">Contención ('+m0(mS)+')</span>'+gap(tc,mS)+'</div><div><span class="l">Recaudo ('+m0(rS)+')</span>'+gap(tr,rS)+'</div></div></article>';
+  }).join('');
+  const tc=ac+pcn,tr=ar+prc;
+  const det=GROUPS.filter(g=>P[g.id].list.length).map(g=>'<h4 style="--gc:'+g.col+'">'+g.name+'</h4><table>'+P[g.id].list.map(x=>'<tr><th scope="row">'+esc(x.nm)+'</th><td>'+m2(x.m)+'</td><td>'+m0(x.c)+'</td></tr>').join('')+'</table>').join('');
+  box.innerHTML='<p class="hint">Suma lo ya pagado (todo lo registrado en Contención) con los pagos proyectados que aún no marca como pagados. Es un cálculo de referencia: no registra ningún pago.</p>'+
+    '<article class="simc simt"><header><b>Total de los tres grupos</b><span>Saldo '+m0(sal)+'</span></header>'+
+    '<table><thead><tr><th></th><th>Contención</th><th>Recaudo</th></tr></thead><tbody><tr><th scope="row">Actual</th><td>'+m0(ac)+'</td><td>'+m2(ar)+'</td></tr><tr><th scope="row">Proyectado ('+np+')</th><td>+ '+m0(pcn)+'</td><td>+ '+m2(prc)+'</td></tr></tbody><tfoot><tr><th scope="row">Simulado</th><td>'+m0(tc)+'</td><td>'+m2(tr)+'</td></tr></tfoot></table>'+
+    '<div class="siml"><span>Contención <b>'+fmt(pc(ac,sal),1)+'% → '+fmt(pc(tc,sal),1)+'%</b></span><span>Recaudo <b>'+fmt(pc(ar,sal),1)+'% → '+fmt(pc(tr,sal),1)+'%</b></span></div></article>'+
+    cards+
+    (det?'<section class="simd" aria-label="Pagos proyectados incluidos"><h3>Pagos proyectados incluidos</h3><div class="simh"><span>Cliente</span><span>Pago</span><span>Contención</span></div>'+det+'</section>':'<p class="hint">No hay pagos proyectados pendientes. Añada clientes en «Mi lista» con su monto.</p>')+
+    (otras?'<p class="hint">'+otras+(otras===1?' cliente proyectado está':' clientes proyectados están')+' fuera de los tres grupos y no se suma.</p>':'');
+}
 const pyCont=it=>{const k=pyCalc(it);return (+it.monto>0&&k)?Math.round(k.cont+1e-6):0;};
-const pyRec=it=>+it.monto>0?Math.round(+it.monto+1e-6):0;
+const pyRec=it=>+it.monto>0?+it.monto:0;
 function pyGS(g){const n=g.rows.length,p=g.rows.filter(r=>cobros[r.it.op]).length;return n+(n===1?' cliente':' clientes')+', '+m0(g.rows.reduce((a,r)=>a+pyCont(r.it),0))+(p?', '+p+(p===1?' pagado':' pagados'):'');}
 function pyChips(){
   const box=$('#yfil');if(!box)return;const gs=pyGroups();
@@ -2296,7 +2363,7 @@ function pyItems(){
   if(pyFill())pySave();
   const gs=pyGroups();
   if(pyFil!=='all'&&!GROUPS.some(g=>g.id===pyFil)&&pyFil!=='otro')pyFil='all';
-  pySum();pyChips();
+  pySum();pyChips();pySim();
   const pe=$('#ypend');if(pe)pe.innerHTML='';
   if(!proy.items.length){box.innerHTML='<p class="hint" style="margin-top:14px">Aún no hay clientes en la proyección. Añádalos desde Cartera con «Añadir proyección» o búsquelos arriba.</p>';return;}
   const show=pyFil==='all'?gs:gs.filter(g=>g.id===pyFil);
@@ -2309,8 +2376,8 @@ function pySum(){
   if(!gs.length){box.innerHTML='';return;}
   let tc=0,tr=0,tn=0;
   const rows=gs.map(g=>{let c=0,r=0;g.rows.forEach(({it})=>{c+=pyCont(it);r+=pyRec(it);});tc+=c;tr+=r;tn+=g.rows.length;
-    return '<tr data-pf="'+g.id+'"><th scope="row">'+esc(g.name)+'</th><td>'+g.rows.length+'</td><td>'+m0(r)+'</td><td>'+m0(c)+'</td></tr>';}).join('');
-  box.innerHTML='<section class="pysum" aria-label="Resumen de la proyección"><h3>Resumen de la proyección</h3><table><thead><tr><th></th><th>Clientes</th><th>Recaudo</th><th>Contención</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th scope="row">Total</th><td>'+tn+'</td><td>'+m0(tr)+'</td><td>'+m0(tc)+'</td></tr></tfoot></table></section>';
+    return '<tr data-pf="'+g.id+'"><th scope="row">'+esc(g.name)+'</th><td>'+g.rows.length+'</td><td>'+m2(r)+'</td><td>'+m0(c)+'</td></tr>';}).join('');
+  box.innerHTML='<section class="pysum" aria-label="Resumen de la proyección"><h3>Resumen de la proyección</h3><table><thead><tr><th></th><th>Clientes</th><th>Recaudo</th><th>Contención</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th scope="row">Total</th><td>'+tn+'</td><td>'+m2(tr)+'</td><td>'+m0(tc)+'</td></tr></tfoot></table></section>';
 }
 function pyTotals(){
   pySum();
@@ -2325,8 +2392,8 @@ function pyRes(){
 function renderProy(){
   pyLoad();
   views.proy.innerHTML='<div class="pbg"><h2>Proyección</h2><p>Añada clientes desde Cartera o búsquelos aquí. Se clasifican en Deficiente, Dudoso 1 y Dudoso 2. Indique cuotas, monto y fecha; se calcula el saldo capital contenido y se genera el Excel para el supervisor.</p></div>'+
-    '<div class="field py-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="yq" type="search" inputmode="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Buscar cliente por nombre o DNI" aria-label="Buscar cliente"></div><div id="yres"></div><div id="ypend"></div><div id="ysum"></div><div id="yfil"></div><div id="yitems"></div>';
-  pyItems();
+    '<div class="pyseg" id="yseg" role="group" aria-label="Vista de la proyección"><button type="button" data-pv="list">Mi lista</button><button type="button" data-pv="sim">Simulación</button></div><div id="ylist"><div class="field py-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="yq" type="search" inputmode="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Buscar cliente por nombre o DNI" aria-label="Buscar cliente"></div><div id="yres"></div><div id="ypend"></div><div id="ysum"></div><div id="yfil"></div><div id="yitems"></div></div><div id="ysim" hidden></div>';
+  pyItems();pyViewSync();
 }
 function pyDefault(){return 'Proyeccion_contencion_'+pyF(pyToday()).replace(/\//g,'-')+'.xlsx';}
 async function pyBuild(){
@@ -2377,12 +2444,14 @@ views.proy.addEventListener('change',e=>{
   else if(pk==='fecha'){it.fecha=t.value;pySave();}
 });
 views.proy.addEventListener('click',e=>{
+  const pv=e.target.closest('[data-pv]');if(pv){pyView=pv.dataset.pv;pySim();pyViewSync();return;}
   const row=e.target.closest('#yres .row');if(row){pyAdd(row.dataset.dni);return;}
   const pf=e.target.closest('[data-pf]');if(pf){const id=pf.dataset.pf;pyFil=(pyFil===id&&id!=='all')?'all':id;pyItems();const y=$('#yfil');if(y&&pf.closest('#ysum'))y.scrollIntoView({block:'start',behavior:'smooth'});return;}
   const b=e.target.closest('[data-py]');if(!b)return;const a=b.dataset.py;
   if(a==='pay'){const it=proy.items[+b.dataset.i];if(!it||!(+it.monto>0))return;const k=pyCalc(it);if(!k)return;const cl=state.clients.find(c=>c.dni===it.dni),op=it.op,prev=cobros[op],nm=nice(cl?cl.nombre:it.dni);
     cobros[op]={op,dni:it.dni,nombre:cl?cl.nombre:it.dni,monto:+it.monto,cap:k.cap,tipo:it.tipo||'1',ts:Date.now()};saveCobros();pyOpen[op]=false;pyItems();
-    toast('Pago de '+nm+' registrado.',()=>{if(prev)cobros[op]=prev;else delete cobros[op];saveCobros();pyItems();});
+    const gr=GROUPS.find(g=>g.id===groupOf(k.cr.calif));
+    toast('Pago de '+nm+' registrado en Contención'+(gr?', '+gr.name:'')+'.',()=>{if(prev)cobros[op]=prev;else delete cobros[op];saveCobros();pyItems();});
     try{celebrate(nm,+it.monto,k.cont);}catch(_){}return;}
   if(a==='unpay'){const it=proy.items[+b.dataset.i];if(!it)return;const p=cobros[it.op];if(p){const op=it.op;delete cobros[op];saveCobros();pyItems();toast('Pago quitado.',()=>{cobros[op]=p;saveCobros();pyItems();});}return;}
   if(a==='toggle'){const card=b.closest('.pyc'),it=proy.items[+card.dataset.i];if(!it)return;pyOpen[it.op]=!pyIsOpen(it);pyItems();const c2=$('#yitems .pyc[data-i="'+card.dataset.i+'"]');if(c2&&pyIsOpen(it))c2.scrollIntoView({block:'nearest',behavior:'smooth'});}
@@ -2956,7 +3025,7 @@ function uiSave(){
     const h=location.hash;if(uiOK(h))uiTab=h;else if(h==='')uiTab='';
     const fich=h==='#ficha'&&state.sel;
     const o={t:Date.now(),id:state.meta.id,tab:uiTab,sel:fich?state.sel:null,ci:state.ci||0,
-      q:($('#q')&&$('#q').value)||'',cart:{dist:cart.dist,sort:cart.sort,q:cart.q||''},pyFil:pyFil,bk:Object.assign({},bkS),
+      q:($('#q')&&$('#q').value)||'',cart:{dist:cart.dist,sort:cart.sort,q:cart.q||''},pyFil:pyFil,pyView:pyView,bk:Object.assign({},bkS),
       y:fich?(views.ficha.scrollTop||0):(window.scrollY||0),fy:fich};
     const j=JSON.stringify(o);
     try{sessionStorage.setItem('pareto-ui',j);}catch(e){}try{localStorage.setItem('pareto-ui',j);}catch(e){}
@@ -2970,6 +3039,7 @@ function uiRestore(){
     if($('#q'))$('#q').value=o.q||'';
     if(o.cart){cart.dist=o.cart.dist||'';cart.sort=o.cart.sort||cart.sort;cart.q=o.cart.q||'';}
     if(o.pyFil)pyFil=o.pyFil;
+    if(o.pyView==='sim')pyView='sim';
     if(o.bk)Object.assign(bkS,o.bk);
     uiTab=o.tab||'';
     if(uiOK(o.tab))location.hash=o.tab;
