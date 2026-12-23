@@ -900,6 +900,22 @@ body #v-todos button.tcl:active{background:var(--paper)}
 .simd h4{margin:10px 0 2px;font-size:.82rem;border-left:4px solid var(--gc);padding-left:8px}
 .simd th,.simd td{padding:6px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:600;min-width:0}
 .simd th{text-align:left;font-size:.78rem}
+.simc table.simg{margin-top:12px}
+.simc .simg tr.hoy th,.simc .simg tr.hoy td{font-weight:800;font-size:.9rem;background:color-mix(in srgb,var(--gc) 12%,transparent)}
+.simc .simg tbody tr:last-child th,.simc .simg tbody tr:last-child td{border-bottom:0}
+.paidtag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:#1f7a4d;color:#fff;font-size:.7rem;font-weight:800;white-space:nowrap}
+.paidban{margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid #1f7a4d;border-left-width:5px;background:color-mix(in srgb,#1f7a4d 12%,transparent)}
+.paidban b{display:block;font-size:1rem}
+.paidban span{font-size:.84rem}
+.pypaid{margin-top:18px}
+.pypaid h3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px;font:800 .95rem/1.2 Manrope,Inter,system-ui,sans-serif}
+.pypaid h3 small{font-weight:600;color:var(--mute)}
+.pyp1{margin-top:8px;padding:12px;border:1px solid var(--line);border-left:4px solid #1f7a4d;border-radius:14px;background:var(--surface)}
+.pyp1 .h{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.pyp1 .h b{min-width:0;font-size:.9rem}
+.pyp1 .mt{font-size:.78rem;color:var(--mute);margin-top:2px}
+.pyp1 .f{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0;font-size:.84rem}
+.crtag{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid var(--tc,#4a6178);font-weight:800;font-size:.72rem;margin-right:4px}
 /* selector propio */
 select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2300798c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px!important}
 #ddscrim{position:fixed;inset:0;z-index:99998;background:rgba(8,28,36,.5);animation:ddf .16s ease-out}
@@ -1363,10 +1379,12 @@ function hl(name,toks){
 }
 let curToks=[];
 function rowFor(c,extraR,withDir){
+  const npg=c.credits.filter(x=>cobros[x.op]).length;
+  const pgTag=npg?'<span class="paidtag">'+(npg===c.credits.length?'✓ Pagado':'✓ Pagado '+npg+' de '+c.credits.length)+'</span>':'';
   const w=Math.max(...c.credits.map(x=>cal(x.calif)));
   return '<button type="button" class="row" data-dni="'+esc(c.dni)+'"><div class="m"><div class="nm">'+hl(c.nombre,curToks)+'</div>'+
     '<div class="mt"><span class="dnin">DNI '+esc(c.dni)+'</span>  /  '+esc(c.credits[0].dist||'—')+'</div>'+(withDir&&c.credits[0].dir?'<div class="mt">'+hl(c.credits[0].dir,curToks)+'</div>':'')+
-    '<div class="mt"><span class="dot" style="background:'+CCOL[w]+'"></span>'+CALIF[w]+(gest[c.dni]?'<span class="tag" style="background:transparent;border-color:var(--c0);color:var(--c0)">Gestionado</span>':'')+(c.credits.length>1?'<span class="tag">'+c.credits.length+' créditos</span>':'')+'</div></div>'+
+    '<div class="mt"><span class="dot" style="background:'+CCOL[w]+'"></span>'+CALIF[w]+(gest[c.dni]?'<span class="tag" style="background:transparent;border-color:var(--c0);color:var(--c0)">Gestionado</span>':'')+(c.credits.length>1?'<span class="tag">'+c.credits.length+' créditos</span>':'')+pgTag+'</div></div>'+
     '<div class="r"><b>'+(extraR?extraR[0]:money(sumN(c.credits,x=>x.saldo)))+'</b><span>'+(extraR?extraR[1]:'saldo capital')+'</span></div></button>';
 }
 
@@ -1442,7 +1460,7 @@ function cartBody(){
         '<div class="cp"><span class="cpt">Campañas de pago'+(two?' del crédito '+(i+1):'')+'</span><div class="cpg">'+[['1 cuota',x.m[0]],['2 cuotas',x.m[1]],['3 cuotas',x.m[2]],['4 cuotas',x.m[3]],['Cancelación',x.mc]].map(([l,m],k)=>'<div class="cpc'+(k===4?' can':'')+(m==null?' na':'')+'"><span class="l">'+l+'</span><span class="v">'+(m==null?'—':'S/ '+fmt(adjust(m),0))+'</span></div>').join('')+'</div></div>';}).join('');
     return '<article class="cl" style="--cc:'+CCOL[w]+'"><div class="hd"><button type="button" class="nmb" data-open="'+esc(c.dni)+'">'+esc(c.nombre)+
       '<small>DNI '+esc(c.dni)+'  /  '+esc(dist)+(two?'  /  <b style="color:var(--warn-ink)">2 créditos</b>':'')+'</small></button>'+
-      '<button type="button" class="chk py" data-pya="'+esc(c.dni)+'" aria-pressed="'+pyHas(c)+'">'+(pyHas(c)?'✓ En proyección':'Añadir proyección')+'</button></div>'+
+      '<button type="button" class="chk py" data-pya="'+esc(c.dni)+'" aria-pressed="'+(pyHas(c)||pyPaid(c))+'"'+(pyPaid(c)?' data-paid="1"':'')+'>'+(pyPaid(c)?'✓ Pagado':pyHas(c)?'✓ En proyección':'Añadir proyección')+'</button></div>'+
       '<div class="ad">'+esc(c.credits[0].dir||'Sin dirección')+'</div>'+crs+
       (two?'<div class="tot"><span>Saldo capital total</span><b>'+money(cTot(c))+'</b></div>':'')+'</article>';
   };
@@ -1488,6 +1506,7 @@ function renderFicha(){
       '<button type="button" data-act="gest" aria-pressed="'+(!!gest[cl.dni])+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.5 2.5 4.5-5"/></svg><span>'+(gest[cl.dni]?'Gestionado':'Marcar gestión')+'</span></button>'+
       '<button type="button" data-act="prop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14 3.5V8h4M9 13h6M9 16.5h6"/></svg><span>Propuesta de pago</span></button>'+
       '<button type="button" data-act="desc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.3"/><circle cx="16.5" cy="16.5" r="2.3"/></svg><span>Descuento</span></button></div>'+
+    (cobros[cr.op]?'<div class="paidban" role="status"><b>✓ Pagado el '+when(cobros[cr.op].ts).split(' ')[0]+'</b><span>Pago '+m2(+cobros[cr.op].monto||0)+'. Saldo contenido '+m0(payCalc(cr,cobros[cr.op].cap,cobros[cr.op].monto).cont)+'.</span></div>':'')+
     '<section class="offer" aria-label="Campaña de 1 cuota"><div class="k">Pago de 1 cuota para ofrecer'+(gest[cl.dni]?'  /  gestionado '+when(gest[cl.dni]):'')+'</div>'+
       (cr.m[0]!=null?'<div class="amt"><small>S/</small>'+fmt(adjust(cr.m[0]),0)+'</div><div class="calc" id="calc">'+esc(calcTxt(cr))+'</div><details><summary>Ajustar el monto</summary><div class="setgrid"><div><label for="add">Sumar al monto (S/)</label><input id="add" type="number" inputmode="decimal" min="0" step="any" value="'+state.settings.add+'"></div><div><label for="step">Redondear hacia arriba a múltiplos de (S/)</label><input id="step" type="number" inputmode="decimal" min="0" step="any" value="'+state.settings.step+'"></div></div></details>':'<div class="none">Sin campaña de 1 cuota</div>')+'</section>'+
     '<section class="sec s-est"><h2>Estado del crédito</h2><div class="three" style="margin-top:6px">'+
@@ -2265,17 +2284,31 @@ function pyDef(cr,t){
   return r2(capFor(cr,t).cap);
 }
 function pyFill(){let ch=false;proy.items.forEach(it=>{if(it.mEdit||cobros[it.op])return;const cr=pyCr(it);if(cr){const d=pyDef(cr,it.tipo||'1');if(d>0&&String(it.monto)!==String(d)){it.monto=String(d);ch=true;}}});return ch;}
-function pyHas(cl){return cl.credits.some(c=>proy.items.some(i=>String(i.op)===String(c.op)));}
+function pyHas(cl){return cl.credits.some(c=>!cobros[c.op]&&proy.items.some(i=>String(i.op)===String(c.op)));}
+const pyPaid=cl=>cl.credits.every(c=>cobros[c.op]);
+const pyN=rows=>new Set(rows.map(r=>r.it.dni)).size;
+const pyNew=(cr,dni,fecha)=>{const dm=pyDef(cr,'1');pyOpen[String(cr.op)]=false;return {op:String(cr.op),dni,tipo:'1',monto:dm>0?String(dm):'',cap:null,fecha:fecha||pyToday(),full:1};};
+const pyIn=op=>proy.items.some(i=>String(i.op)===String(op));
+let pyLast=[];
 function pyPush(dni){
   const cl=state.clients.find(c=>c.dni===dni);if(!cl)return null;
-  const cr=cl.credits[0];
-  if(proy.items.some(i=>String(i.op)===String(cr.op)))return 'dup';
-  const dm=pyDef(cr,'1');
-  proy.items.push({op:String(cr.op),dni:cl.dni,tipo:'1',monto:dm>0?String(dm):'',cap:null,fecha:pyToday()});pyOpen[String(cr.op)]=false;pySave();return 'ok';
+  const pend=cl.credits.filter(c=>!cobros[c.op]);
+  if(!pend.length)return 'paid';
+  const add=pend.filter(c=>!pyIn(c.op));
+  if(!add.length)return 'dup';
+  add.forEach(c=>proy.items.push(pyNew(c,cl.dni)));pyLast=add.map(c=>String(c.op));pySave();return 'ok';
+}
+/* listas guardadas antes: completar una sola vez el segundo crédito */
+function pyFull(){
+  let ch=false;
+  proy.items.filter(it=>!it.full).forEach(it=>{const cl=state.clients.find(c=>c.dni===it.dni);if(!cl)return;it.full=1;ch=true;
+    cl.credits.forEach(c=>{if(!cobros[c.op]&&!pyIn(c.op))proy.items.splice(proy.items.indexOf(it)+1,0,pyNew(c,cl.dni,it.fecha));});});
+  return ch;
 }
 function pyAdd(dni){
   const r=pyPush(dni);if(!r)return;
   if(r==='dup'){toast('Ese cliente ya está en la proyección.');return;}
+  if(r==='paid'){toast('Ese cliente ya está pagado. Véalo en Contención.');return;}
   const q=$('#yq');if(q){q.value='';}pyRes();pyItems();toast('Cliente agregado a la proyección.');
 }
 function pyCard(it,i){
@@ -2283,30 +2316,30 @@ function pyCard(it,i){
   const cl=state.clients.find(c=>c.dni===it.dni),cr=k.cr;
   const open=pyIsOpen(it);
   const multi=cl&&cl.credits.length>1;
+  const crN=multi?'Crédito '+(cl.credits.findIndex(c=>String(c.op)===String(cr.op))+1)+' de '+cl.credits.length:'';
   const tl=payLbl(cr,it.tipo||'1');
   const hasM=+it.monto>0;
   const rec=cobros[it.op];
   const payBtn=rec?'<button type="button" class="btn sm pyok" data-py="unpay" data-i="'+i+'">✓ Pagado el '+when(rec.ts).split(' ')[0]+'. Deshacer</button>':'<button type="button" class="btn solid sm" data-py="pay" data-i="'+i+'"'+(hasM?'':' disabled')+'>Marcar pagado</button>'+(hasM?'':'<span class="pyh">Ingrese el monto para marcarlo.</span>');
   return '<div class="pyc'+(open?' open':' min')+(hasM?' paid':'')+(rec?' paidok':'')+'" data-i="'+i+'">'+
-    '<div class="pt" data-py="toggle" role="button" tabindex="0" aria-expanded="'+open+'"><div class="pi"><div class="nm">'+esc(cl?cl.nombre:it.dni)+(rec?' <span class="pybadge">Pagado</span>':'')+'</div><div class="mt">'+esc(cr.dir||'Sin dirección')+(cr.dist?', '+esc(cr.dist):'')+'</div>'+
+    '<div class="pt" data-py="toggle" role="button" tabindex="0" aria-expanded="'+open+'"><div class="pi"><div class="nm">'+esc(cl?cl.nombre:it.dni)+(rec?' <span class="pybadge">Pagado</span>':'')+'</div>'+(multi?'<div class="mt"><span class="crtag">'+crN+'</span> op. '+esc(cr.op)+'</div>':'')+'<div class="mt">'+esc(cr.dir||'Sin dirección')+(cr.dist?', '+esc(cr.dist):'')+'</div>'+
     (open?'<div class="mt">DNI '+esc(it.dni)+', op. '+esc(cr.op)+', saldo '+m0(cr.saldo)+'</div>':'')+'</div>'+
     '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>'+
     (open?'':'<div class="sm" data-py="toggle"><span>'+esc(tl)+(hasM?', pago '+m2(+it.monto):', sin monto')+'</span><b>'+(hasM?m0(k.cont):'—')+'</b></div><div class="pyp">'+payBtn+'</div>')+
     (open?'<div class="pb">'+
-    (multi?'<div class="mt"><button type="button" class="btn sm" data-py="credit" data-i="'+i+'">Cambiar de crédito ('+(cl.credits.findIndex(c=>String(c.op)===String(cr.op))+1)+'/'+cl.credits.length+')</button></div>':'')+
     '<div class="g2"><label><span>Pagará</span><select data-pk="tipo">'+payOpts(cr).map(([v,l])=>'<option value="'+v+'"'+(it.tipo===v?' selected':'')+'>'+(v==='C'?l:l+' ('+cuotaTxt((cr.cpag!=null?cr.cpag:0)+1,+v)+')')+'</option>').join('')+'</select></label>'+
     '<label><span>'+(it.tipo==='C'?'Saldo a cancelar (S/)':'Cuota capital (S/)')+'</span><input data-pk="cap" inputmode="decimal" autocomplete="off" value="'+(it.cap!=null&&it.cap!==''?esc(String(it.cap)):String(k.cap||''))+'"></label>'+
     '<label><span>Monto a pagar (S/)</span><input data-pk="monto" inputmode="decimal" autocomplete="off" placeholder="0" value="'+esc(String(it.monto||''))+'"></label>'+
     '<label><span>Fecha de pago</span><input data-pk="fecha" type="date" value="'+esc(it.fecha||'')+'"></label></div>'+
     (!it.mEdit&&hasM?'<p class="pyh" style="margin:8px 0 0">Monto sugerido: '+(it.tipo==='C'?'cancelación':(it.tipo==='1'?'1 cuota':it.tipo+' cuotas'))+(cr.m&&it.tipo!=='C'&&cr.m[(+it.tipo||1)-1]!=null?' con campaña, sin redondeo':', cuota capital estimada')+'. Puede cambiarlo.</p>':'')+
     '<div class="res"><span>Descuento <b data-r="desc">'+m0(k.desc)+'</b>'+(k.est?'<br>Cuota estimada, puede corregirla':'')+'</span><span style="text-align:right">Saldo contenido<br><b data-r="cont">'+m0(k.cont)+'</b></span></div>'+
-    '<div class="pyp">'+payBtn+'</div><div class="pyx"><button type="button" class="btn sm" data-py="min">Minimizar</button><button type="button" class="btn sm" data-py="del" data-i="'+i+'">Quitar cliente</button></div></div>':'')+
+    '<div class="pyp">'+payBtn+'</div><div class="pyx"><button type="button" class="btn sm" data-py="min">Minimizar</button><button type="button" class="btn sm" data-py="del" data-i="'+i+'">'+(multi?'Quitar este crédito':'Quitar cliente')+'</button></div></div>':'')+
     '</div>';
 }
 function pyGroups(onlyM){
   const out=[];
   GROUPS.forEach(g=>out.push({id:g.id,name:g.name,rows:[]}));out.push({id:'otro',name:'Otras calificaciones',rows:[]});
-  proy.items.forEach((it,i)=>{const cr=pyCr(it);if(!cr)return;if(onlyM&&!(+it.monto>0))return;const g=groupOf(cr.calif)||'otro';(out.find(x=>x.id===g)||out[3]).rows.push({it,i});});
+  proy.items.forEach((it,i)=>{const cr=pyCr(it);if(!cr||cobros[it.op])return;if(onlyM&&!(+it.monto>0))return;const g=groupOf(cr.calif)||'otro';(out.find(x=>x.id===g)||out[3]).rows.push({it,i});});
   return out.filter(g=>g.rows.length);
 }
 let pyFil='all';
@@ -2323,7 +2356,8 @@ function pySim(){
     if(!P[g]){otras++;return;}
     const cl=state.clients.find(c=>c.dni===it.dni);P[g].cont+=k.cont;P[g].rec+=+it.monto;P[g].list.push({nm:cl?cl.nombre:it.dni,m:+it.monto,c:k.cont});});
   const pc=(v,t)=>t?v/t*100:0;
-  const gap=(v,t)=>v>=t-0.5?'<span class="ok">Meta cumplida, excede '+m0(v-t)+'</span>':'<span>Falta <b>'+m0(t-v)+'</b></span>';
+  const hoy=(v,t,f)=>v>=t-0.005?f(0)+' (cumplida)':f(t-v);
+  const sim=(v,t,f)=>v>=t-0.005?'Excede '+f(v-t):'Falta '+f(t-v);
   let ac=0,ar=0,pcn=0,prc=0,sal=0,mc=0,mr=0,np=0;
   const cards=GROUPS.map(g=>{
     const a=A[g.id],p=P[g.id],tc=a.cont+p.cont,tr=a.rec+p.rec,meta=metas[g.id],rm=metas[RK[g.id]],mS=a.saldo*meta/100,rS=a.saldo*rm/100;
@@ -2336,7 +2370,10 @@ function pySim(){
       '<tfoot><tr><th scope="row">Simulado</th><td>'+m0(tc)+'</td><td>'+m2(tr)+'</td></tr></tfoot></table>'+
       '<div class="simbar" role="img" aria-label="Contención simulada '+fmt(pc(tc,a.saldo),1)+'%, meta '+fmt(meta,1)+'%"><i style="width:'+w1+'%"></i><i class="p" style="width:'+w2+'%"></i><u style="left:calc('+Math.min(100,meta)+'% - 1px)"></u></div>'+
       '<div class="siml"><span>Contención <b>'+fmt(pc(a.cont,a.saldo),1)+'% → '+fmt(pc(tc,a.saldo),1)+'%</b></span><span>Meta '+fmt(meta,1)+'%</span></div>'+
-      '<div class="simf"><div><span class="l">Contención ('+m0(mS)+')</span>'+gap(tc,mS)+'</div><div><span class="l">Recaudo ('+m0(rS)+')</span>'+gap(tr,rS)+'</div></div></article>';
+      '<table class="simg"><thead><tr><th>Para la meta</th><th>Contención</th><th>Recaudo</th></tr></thead><tbody>'+
+      '<tr><th scope="row">Meta</th><td>'+m0(mS)+'</td><td>'+m2(rS)+'</td></tr>'+
+      '<tr class="hoy"><th scope="row">Falta hoy</th><td>'+hoy(a.cont,mS,m0)+'</td><td>'+hoy(a.rec,rS,m2)+'</td></tr>'+
+      '<tr><th scope="row">Con la proyección</th><td>'+sim(tc,mS,m0)+'</td><td>'+sim(tr,rS,m2)+'</td></tr></tbody></table></article>';
   }).join('');
   const tc=ac+pcn,tr=ar+prc;
   const det=GROUPS.filter(g=>P[g.id].list.length).map(g=>'<h4 style="--gc:'+g.col+'">'+g.name+'</h4><table>'+P[g.id].list.map(x=>'<tr><th scope="row">'+esc(x.nm)+'</th><td>'+m2(x.m)+'</td><td>'+m0(x.c)+'</td></tr>').join('')+'</table>').join('');
@@ -2350,33 +2387,41 @@ function pySim(){
 }
 const pyCont=it=>{const k=pyCalc(it);return (+it.monto>0&&k)?Math.round(k.cont+1e-6):0;};
 const pyRec=it=>+it.monto>0?+it.monto:0;
-function pyGS(g){const n=g.rows.length,p=g.rows.filter(r=>cobros[r.it.op]).length;return n+(n===1?' cliente':' clientes')+', '+m0(g.rows.reduce((a,r)=>a+pyCont(r.it),0))+(p?', '+p+(p===1?' pagado':' pagados'):'');}
+function pyGS(g){const n=pyN(g.rows),p=g.rows.filter(r=>cobros[r.it.op]).length;return n+(n===1?' cliente':' clientes')+', '+m0(g.rows.reduce((a,r)=>a+pyCont(r.it),0))+(p?', '+p+(p===1?' pagado':' pagados'):'');}
 function pyChips(){
   const box=$('#yfil');if(!box)return;const gs=pyGroups();
   if(!gs.length){box.innerHTML='';return;}
-  const cnt=id=>{const g=gs.find(x=>x.id===id);return g?g.rows.length:0;};
+  const cnt=id=>{const g=gs.find(x=>x.id===id);return g?pyN(g.rows):0;};
   const mk=(id,l,n)=>'<button type="button" class="pyf" data-pf="'+id+'" aria-pressed="'+(pyFil===id)+'"><b>'+l+'</b><span>'+n+'</span></button>';
-  box.innerHTML='<div class="pyfs" role="group" aria-label="Clasificación">'+mk('all','Todos',gs.reduce((a,g)=>a+g.rows.length,0))+GROUPS.map(g=>mk(g.id,g.name,cnt(g.id))).join('')+(cnt('otro')?mk('otro','Otras',cnt('otro')):'')+'</div>';
+  box.innerHTML='<div class="pyfs" role="group" aria-label="Clasificación">'+mk('all','Todos',pyN(gs.flatMap(g=>g.rows)))+GROUPS.map(g=>mk(g.id,g.name,cnt(g.id))).join('')+(cnt('otro')?mk('otro','Otras',cnt('otro')):'')+'</div>';
+}
+function pyPaidHTML(){
+  const byOp=new Map(state.credits.map(c=>[String(c.op),c]));
+  const L=Object.values(cobros).map(p=>({p,cr:byOp.get(String(p.op))})).filter(x=>x.cr&&(pyFil==='all'||(groupOf(x.cr.calif)||'otro')===pyFil)).sort((a,b)=>b.p.ts-a.p.ts);
+  if(!L.length)return '';
+  return '<section class="pypaid" aria-label="Pagados"><h3><span>Pagados</span><small>'+L.length+(L.length===1?' pago, ':' pagos, ')+m2(L.reduce((a,x)=>a+(+x.p.monto||0),0))+'</small></h3>'+L.map(({p,cr})=>{const g=GROUPS.find(g=>g.id===groupOf(cr.calif)),cl=state.clients.find(c=>c.dni===p.dni);
+    return '<div class="pyp1"><div class="h"><b>'+esc(cl?cl.nombre:p.nombre)+'</b><span class="paidtag">✓ Pagado</span></div><div class="mt">'+(g?g.name:'Otras calificaciones')+', op. '+esc(cr.op)+', el '+when(p.ts).split(' ')[0]+'</div><div class="f"><span>Pago <b>'+m2(+p.monto||0)+'</b></span><span>Contenido <b>'+m0(payCalc(cr,p.cap,p.monto).cont)+'</b></span></div><button type="button" class="btn sm" data-py="unpayop" data-op="'+esc(String(p.op))+'">Deshacer pago</button></div>';}).join('')+'</section>';
 }
 function pyItems(){
   const box=$('#yitems');if(!box)return;
-  if(pyFill())pySave();
+  const f1=pyFull(),f2=pyFill();if(f1||f2)pySave();
   const gs=pyGroups();
   if(pyFil!=='all'&&!GROUPS.some(g=>g.id===pyFil)&&pyFil!=='otro')pyFil='all';
   pySum();pyChips();pySim();
   const pe=$('#ypend');if(pe)pe.innerHTML='';
-  if(!proy.items.length){box.innerHTML='<p class="hint" style="margin-top:14px">Aún no hay clientes en la proyección. Añádalos desde Cartera con «Añadir proyección» o búsquelos arriba.</p>';return;}
+  if(!proy.items.length){box.innerHTML='<p class="hint" style="margin-top:14px">Aún no hay clientes en la proyección. Añádalos desde Cartera con «Añadir proyección» o búsquelos arriba.</p>'+pyPaidHTML();return;}
+  if(!gs.length){box.innerHTML='<p class="hint" style="margin-top:14px">No quedan clientes pendientes en su lista. Los pagados aparecen abajo y en Contención.</p><p class="hint" id="ymsg" role="status"></p>'+pyPaidHTML();return;}
   const show=pyFil==='all'?gs:gs.filter(g=>g.id===pyFil);
   box.innerHTML=(show.length?show.map(g=>'<section class="pyg"><h3><span>'+esc(g.name)+'</span><small data-g="'+g.id+'">'+pyGS(g)+'</small></h3>'+g.rows.map(r=>pyCard(r.it,r.i)).join('')+'</section>').join(''):'<p class="hint" style="margin-top:14px">No hay clientes en esta clasificación.</p>')+
-    (pyGroups(true).length?'<div class="pyact"><button type="button" class="btn solid" data-py="xlsx">Descargar Excel</button><button type="button" class="btn" data-py="share">Compartir</button><button type="button" class="btn" data-py="clear" id="yclr">Vaciar lista</button></div><p class="hint" id="ymsg" role="status">El Excel incluye solo los clientes con monto de pago.</p>':'<div class="pyact"><button type="button" class="btn" data-py="clear" id="yclr">Vaciar lista</button></div><p class="hint" id="ymsg" role="status"></p>');
+    (pyGroups(true).length?'<div class="pyact"><button type="button" class="btn solid" data-py="xlsx">Descargar Excel</button><button type="button" class="btn" data-py="share">Compartir</button><button type="button" class="btn" data-py="clear" id="yclr">Vaciar lista</button></div><p class="hint" id="ymsg" role="status">El Excel incluye solo los clientes con monto de pago.</p>':'<div class="pyact"><button type="button" class="btn" data-py="clear" id="yclr">Vaciar lista</button></div><p class="hint" id="ymsg" role="status"></p>')+pyPaidHTML();
 }
 function pySum(){
   const box=$('#ysum');if(!box)return;
   const gs=pyGroups();
   if(!gs.length){box.innerHTML='';return;}
   let tc=0,tr=0,tn=0;
-  const rows=gs.map(g=>{let c=0,r=0;g.rows.forEach(({it})=>{c+=pyCont(it);r+=pyRec(it);});tc+=c;tr+=r;tn+=g.rows.length;
-    return '<tr data-pf="'+g.id+'"><th scope="row">'+esc(g.name)+'</th><td>'+g.rows.length+'</td><td>'+m2(r)+'</td><td>'+m0(c)+'</td></tr>';}).join('');
+  const rows=gs.map(g=>{let c=0,r=0;g.rows.forEach(({it})=>{c+=pyCont(it);r+=pyRec(it);});tc+=c;tr+=r;tn=pyN(gs.flatMap(x=>x.rows));
+    return '<tr data-pf="'+g.id+'"><th scope="row">'+esc(g.name)+'</th><td>'+pyN(g.rows)+'</td><td>'+m2(r)+'</td><td>'+m0(c)+'</td></tr>';}).join('');
   box.innerHTML='<section class="pysum" aria-label="Resumen de la proyección"><h3>Resumen de la proyección</h3><table><thead><tr><th></th><th>Clientes</th><th>Recaudo</th><th>Contención</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th scope="row">Total</th><td>'+tn+'</td><td>'+m2(tr)+'</td><td>'+m0(tc)+'</td></tr></tfoot></table></section>';
 }
 function pyTotals(){
@@ -2415,7 +2460,7 @@ async function pyBuild(){
       row.getCell(5).numFmt='#,##0';r++;});
     ws.mergeCells(r,1,r,4);const sl=ws.getCell(r,1);sl.value='Subtotal '+g.name;sl.alignment={horizontal:'right'};sl.font=F({bold:true});const sv=ws.getCell(r,5);sv.value=sub;sv.numFmt='#,##0';sv.font=F({bold:true});sv.alignment={horizontal:'right'};
     for(let c=1;c<=5;c++){ws.getCell(r,c).border=bd;ws.getCell(r,c).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF2F6F7'}};}
-    total+=sub;nTot+=g.rows.length;r+=2;
+    total+=sub;nTot=pyN(pyGroups(true).flatMap(x=>x.rows));r+=2;
   });
   ws.mergeCells(r,1,r,4);const tl=ws.getCell(r,1);tl.value='TOTAL SALDO CAPITAL CONTENIDO ('+nTot+(nTot===1?' cliente':' clientes')+')';tl.alignment={horizontal:'right'};tl.font=F({bold:true,color:{argb:'FFFFFFFF'}});
   const tv=ws.getCell(r,5);tv.value=total;tv.numFmt='#,##0';tv.font=F({bold:true,color:{argb:'FFFFFFFF'}});tv.alignment={horizontal:'right'};
@@ -2453,11 +2498,12 @@ views.proy.addEventListener('click',e=>{
     const gr=GROUPS.find(g=>g.id===groupOf(k.cr.calif));
     toast('Pago de '+nm+' registrado en Contención'+(gr?', '+gr.name:'')+'.',()=>{if(prev)cobros[op]=prev;else delete cobros[op];saveCobros();pyItems();});
     try{celebrate(nm,+it.monto,k.cont);}catch(_){}return;}
+  if(a==='unpayop'){const op=b.dataset.op,p=cobros[op];if(p){delete cobros[op];saveCobros();pyItems();toast('Pago quitado.',()=>{cobros[op]=p;saveCobros();pyItems();});}return;}
   if(a==='unpay'){const it=proy.items[+b.dataset.i];if(!it)return;const p=cobros[it.op];if(p){const op=it.op;delete cobros[op];saveCobros();pyItems();toast('Pago quitado.',()=>{cobros[op]=p;saveCobros();pyItems();});}return;}
   if(a==='toggle'){const card=b.closest('.pyc'),it=proy.items[+card.dataset.i];if(!it)return;pyOpen[it.op]=!pyIsOpen(it);pyItems();const c2=$('#yitems .pyc[data-i="'+card.dataset.i+'"]');if(c2&&pyIsOpen(it))c2.scrollIntoView({block:'nearest',behavior:'smooth'});}
   else if(a==='min'){const card=b.closest('.pyc'),it=proy.items[+card.dataset.i];if(it){pyOpen[it.op]=false;pyItems();}}
-  else if(a==='del'){const i=+b.dataset.i,old=proy.items[i];proy.items.splice(i,1);pySave();pyItems();toast('Cliente quitado.',()=>{proy.items.splice(i,0,old);pySave();pyItems();});}
-  else if(a==='credit'){const it=proy.items[+b.dataset.i],cl=state.clients.find(c=>c.dni===it.dni);if(!cl)return;const j=cl.credits.findIndex(c=>String(c.op)===String(it.op));const nx=cl.credits[(j+1)%cl.credits.length];if(proy.items.some(x=>String(x.op)===String(nx.op))){toast('El otro crédito ya está en la lista.');return;}it.op=String(nx.op);it.tipo='1';it.cap=null;pySave();pyItems();}
+  else if(a==='del'){const i=+b.dataset.i,old=proy.items[i];proy.items.splice(i,1);pySave();pyItems();toast('Quitado de la lista.',()=>{proy.items.splice(i,0,old);pySave();pyItems();});}
+  else if(a==='credit'){const it=proy.items[+b.dataset.i],cl=state.clients.find(c=>c.dni===it.dni);if(!cl)return;const j=cl.credits.findIndex(c=>String(c.op)===String(it.op));const nx=cl.credits[(j+1)%cl.credits.length];if(cobros[nx.op]){toast('El otro crédito ya está pagado.');return;}if(proy.items.some(x=>String(x.op)===String(nx.op))){toast('El otro crédito ya está en la lista.');return;}it.op=String(nx.op);it.tipo='1';it.cap=null;pySave();pyItems();}
   else if(a==='clear'){if(!pyArm||Date.now()-pyArm>4000){pyArm=Date.now();b.textContent='Toque otra vez para vaciar';return;}pyArm=0;const old=proy.items;proy.items=[];pySave();pyItems();toast('Lista vaciada.',()=>{proy.items=old;pySave();pyItems();});}
   else if(a==='xlsx'||a==='share'){if(!proy.items.length)return;pyBuild().then(buf=>saveXlsx(buf,pyDefault(),a==='share',pySay)).catch(err=>pySay('No se pudo generar el Excel. '+(err&&err.message?err.message:''),1));}
 });
@@ -2517,7 +2563,7 @@ window.addEventListener('hashchange',()=>{try{const h=location.hash;if(/^#(carte
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;retY=0;const h=b.dataset.go;if(('#'+h)!==location.hash&&!(h===''&&location.hash==='')){if(location.hash==='#ficha')location.hash=h;else location.replace(location.pathname+location.search+'#'+h);}else route();window.scrollTo(0,0);});
 views.cart.addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o){openClient(o.dataset.open);return;}
-  const pa=e.target.closest('[data-pya]');if(pa){const dni=pa.dataset.pya;pyLoad();if(pa.getAttribute('aria-pressed')==='true'){location.hash='proyeccion';return;}const r=pyPush(dni);renderCart();toast(r==='ok'?'Cliente añadido a la proyección.':'Ese cliente ya está en la proyección.',r==='ok'?()=>{const j=proy.items.findIndex(i=>i.dni===dni);if(j>=0){proy.items.splice(j,1);pySave();renderCart();}}:null);return;}
+  const pa=e.target.closest('[data-pya]');if(pa){const dni=pa.dataset.pya;pyLoad();if(pa.dataset.paid){location.hash='contencion';return;}if(pa.getAttribute('aria-pressed')==='true'){location.hash='proyeccion';return;}const r=pyPush(dni);renderCart();toast(r==='ok'?'Cliente añadido a la proyección.':'Ese cliente ya está en la proyección.',r==='ok'?()=>{proy.items=proy.items.filter(i=>!pyLast.includes(String(i.op)));pySave();renderCart();}:null);return;}
   const d=e.target.closest('[data-dn]');if(d){toggleGest(d.dataset.dn);renderCart();return;}
 });
 views.cart.addEventListener('input',e=>{if(e.target.id==='cq'){cart.q=e.target.value;cartBody();}});
