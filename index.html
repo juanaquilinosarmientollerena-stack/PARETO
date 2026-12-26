@@ -1130,6 +1130,9 @@ body .fc.fz .fz-card h2{margin:0 0 10px;font-size:.98rem;font-weight:800;color:v
 .kcard .dsp.cli td:first-child{padding-right:8px;font-weight:600;line-height:1.3}
 .kcard .dsp.cli td:first-child span{color:var(--mute);font-weight:500}
 .kcard .dsp.cli em{display:block;font-style:normal;font-weight:500;font-size:.7rem;color:var(--mute)}
+/* iPhone: isla dinámica y sin ampliación al escribir */
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@supports (-webkit-touch-callout:none){html body input:not([type=checkbox]):not([type=radio]):not([type=file]),html body select,html body textarea{font-size:16px!important}}
 /* selector propio */
 select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2300798c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px!important}
 #ddscrim{position:fixed;inset:0;z-index:99998;background:rgba(8,28,36,.5);animation:ddf .16s ease-out}
@@ -1390,8 +1393,10 @@ body .chk.py{font-size:.76rem;padding:0 10px}
     <section id="v-ficha" class="sheet" role="dialog" aria-label="Ficha del cliente" hidden></section>
 
     <details class="foot" id="help">
-      <summary>Agregar a la pantalla de inicio en Edge</summary>
-      <p style="margin:4px 0 0">En Microsoft Edge toque el menú «⋯» y elija «Agregar al teléfono» o «Agregar a la pantalla de inicio». Los datos cargados se guardan en este navegador; si borra los datos del sitio, tendrá que cargar el Excel otra vez.</p>
+      <summary>Agregar a la pantalla de inicio</summary>
+      <p style="margin:4px 0 0"><b>iPhone:</b> abra el enlace en Safari (no dentro de WhatsApp), toque «Compartir» (en versiones recientes, primero «⋯»), elija «Agregar a pantalla de inicio» y toque «Agregar». El icono guarda sus datos aparte: ábralo y cargue el Excel allí.</p>
+      <p style="margin:6px 0 0"><b>Android (Edge):</b> toque el menú «⋯» y elija «Agregar al teléfono» o «Agregar a la pantalla de inicio».</p>
+      <p style="margin:6px 0 0">Los datos cargados quedan en el celular; si borra los datos del sitio, tendrá que cargar el Excel otra vez.</p>
     </details>
   </main>
   <div id="scrim" class="scrim" hidden></div><div id="ovl"><div id="rswrap"></div><div id="plwrap"></div><div id="paywrap"></div></div><div id="toast" hidden role="status"></div><div id="np" hidden role="group" aria-label="Teclado numérico"></div><div id="pop" hidden role="menu"></div>
@@ -1473,7 +1478,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=(n,d=2)=>(n==null||isNaN(n))?'—':Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const money=n=>n==null?'—':'S/ '+fmt(n,2);
 const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
-const CALIF={0:'Normal',1:'CPP',2:'Deficiente',3:'Dudoso',4:'Pérdida'};
+const CALIF={0:'Normal',1:'CPP',2:'Deficiente',3:'Dudoso 1',4:'Dudoso 2'};
 const CCOL=['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
 const cal=c=>Math.max(0,Math.min(4,c==null?0:c));
 const sumN=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0);
@@ -1576,7 +1581,6 @@ function saveMetas(){try{localStorage.setItem('pareto-metas',JSON.stringify(Obje
 const gKey=()=>'pareto-gestion:'+(state.meta&&state.meta.id||'x');
 function loadGest(){if(isAll()){gest=allLoadObj('pareto-gestion:');return;}try{let raw=localStorage.getItem(gKey());if(raw==null&&state.meta&&state.meta.legacy){raw=localStorage.getItem('pareto-gestion');}gest=JSON.parse(raw||'{}')||{};}catch(e){gest={};}}
 function saveGest(){if(isAll()){allSaveObj('pareto-gestion:',gest,k=>allMap.dni[k]);return;}try{localStorage.setItem(gKey(),JSON.stringify(gest));}catch(e){}try{kvSet('mir:'+gKey(),{ts:Date.now(),v:gest});}catch(e){}}
-function toggleGest(dni){if(gest[dni])delete gest[dni];else gest[dni]=Date.now();saveGest();}
 const cart={dist:'',sort:'saldo-desc',est:'all',resetAsk:false,q:''};
 const curCr=()=>{const cl=state.clients.find(c=>c.dni===state.sel);return cl?[cl,cl.credits[Math.min(state.ci,cl.credits.length-1)]]:[null,null];};
 
@@ -1611,7 +1615,7 @@ function rowFor(c,extraR,withDir){
   const w=Math.max(...c.credits.map(x=>cal(x.calif)));
   return '<button type="button" class="row" data-dni="'+esc(c.dni)+'"><div class="m"><div class="nm">'+hl(c.nombre,curToks)+'</div>'+
     '<div class="mt"><span class="dnin">DNI '+esc(c.dni)+'</span>  /  '+esc(c.credits[0].dist||'—')+'</div>'+(withDir&&c.credits[0].dir?'<div class="mt">'+hl(c.credits[0].dir,curToks)+'</div>':'')+
-    '<div class="mt"><span class="dot" style="background:'+CCOL[w]+'"></span>'+CALIF[w]+(gest[c.dni]?'<span class="tag" style="background:transparent;border-color:var(--c0);color:var(--c0)">Gestionado</span>':'')+(c.credits.length>1?'<span class="tag">'+c.credits.length+' créditos</span>':'')+pgTag+'</div></div>'+
+    '<div class="mt"><span class="dot" style="background:'+CCOL[w]+'"></span>'+CALIF[w]+(c.credits.length>1?'<span class="tag">'+c.credits.length+' créditos</span>':'')+pgTag+'</div></div>'+
     '<div class="r"><b>'+(extraR?extraR[0]:money(sumN(c.credits,x=>x.saldo)))+'</b><span>'+(extraR?extraR[1]:'saldo capital')+'</span></div></button>';
 }
 
@@ -1654,7 +1658,7 @@ function renderSearch(){
 function cartCard(c,toks){
   const w=Math.max(...c.credits.map(x=>cal(x.calif))),n=c.credits.length;
   const x=c.credits[0],npg=c.credits.filter(k=>cobros[k.op]).length;
-  const tags=(npg&&!(cart.dist&&npg===n)?'<span class="paidtag">'+(npg===n?'✓ Pagado':'✓ Pagado '+npg+' de '+n)+'</span>':'')+(!cart.dist&&pyHas(c)?'<span class="tag">En proyección</span>':'')+(gest[c.dni]?'<span class="tag">Gestionado</span>':'');
+  const tags=(npg&&!(cart.dist&&npg===n)?'<span class="paidtag">'+(npg===n?'✓ Pagado':'✓ Pagado '+npg+' de '+n)+'</span>':'')+(!cart.dist&&pyHas(c)?'<span class="tag">En proyección</span>':'');
   return '<article class="cl lite" style="--cc:'+CCOL[w]+'"><button type="button" class="nmb" data-open="'+esc(c.dni)+'">'+hl(c.nombre,toks)+
     '<small>'+(x.dir?hl(x.dir,toks):'Sin dirección')+(x.dist?'  /  <b>'+esc(x.dist)+'</b>':'')+'</small>'+
     (tags?'<span class="tgs">'+tags+'</span>':'')+'</button>'+
@@ -1700,7 +1704,7 @@ function renderFicha(){
   views.ficha.innerHTML='<div class="go fc fz" style="--cc:'+(cr.calif!=null?CCOL[k]:'var(--mute)')+'">'+
     '<header class="fz-head"><div class="fz-top"><h1>'+esc(cl.nombre)+'</h1><button type="button" class="back" data-act="back" aria-label="Cerrar">×</button></div>'+
       '<div class="fz-dni"><span>DNI <b>'+esc(cl.dni)+'</b></span><button type="button" class="cpy" data-copydni="'+esc(cl.dni)+'">Copiar</button></div>'+
-      '<div class="fz-pills">'+pill+(n>1?'<span class="fz-pill warn">'+n+' créditos</span>':'')+(gest[cl.dni]?'<span class="fz-pill">Gestionado '+when(gest[cl.dni])+'</span>':'')+'</div>'+
+      '<div class="fz-pills">'+pill+(n>1?'<span class="fz-pill warn">'+n+' créditos</span>':'')+'</div>'+
       (cr.dir?'<a class="fz-addr" href="'+maps+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>'+esc(cr.dir)+'<small>'+esc(cr.dist||'')+'</small></span><em>Mapa</em></a>':'<div class="fz-addr off"><span>Sin dirección registrada<small>'+esc(cr.dist||'')+'</small></span></div>')+
     '</header>'+
     (n>1?'<div class="sw" role="group" aria-label="Crédito a consultar"><p>Toque el crédito que quiere ver</p><div class="seg">'+
@@ -2475,9 +2479,9 @@ async function copyDni(d){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copydni]');if(!b)return;e.preventDefault();e.stopPropagation();copyDni(b.dataset.copydni);});
 function openPop(dni,x,y){
   const cl=state.clients.find(c=>c.dni===dni);if(!cl)return;const cr=cl.credits[0]||{};
-  const p=$('#pop'),gm=!!gest[dni];
+  const p=$('#pop');
   const addr=[cr.dir,cr.dist].filter(Boolean).length?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([cr.dir,cr.dist,'Arequipa, Peru'].filter(Boolean).join(', ')):'';
-  p.innerHTML='<div class="pt"></div><button type="button" role="menuitem" data-pp="gest">'+(gm?'Quitar marca de gestión':'Marcar gestión')+'</button><button type="button" role="menuitem" data-pp="dni">Copiar DNI</button><button type="button" role="menuitem" data-pp="prop">Propuesta de pago</button><button type="button" role="menuitem" data-pp="desc">Descuento</button>'+(addr?'<a role="menuitem" data-pp="maps" href="'+esc(addr)+'" target="_blank" rel="noopener">Abrir en Maps</a>':'')+'<button type="button" role="menuitem" data-pp="ficha">Ver ficha</button>';
+  p.innerHTML='<div class="pt"></div><button type="button" role="menuitem" data-pp="dni">Copiar DNI</button><button type="button" role="menuitem" data-pp="prop">Propuesta de pago</button><button type="button" role="menuitem" data-pp="desc">Descuento</button>'+(addr?'<a role="menuitem" data-pp="maps" href="'+esc(addr)+'" target="_blank" rel="noopener">Abrir en Maps</a>':'')+'<button type="button" role="menuitem" data-pp="ficha">Ver ficha</button>';
   p.firstChild.textContent=nice(cl.nombre);p.dataset.dni=dni;p.hidden=false;
   const w=p.offsetWidth,h=p.offsetHeight,vw=window.innerWidth,vh=window.innerHeight;
   p.style.left=Math.max(8,Math.min(x-w/2,vw-w-8))+'px';p.style.top=Math.max(8,(y+14+h<vh-8)?y+14:y-h-14)+'px';
@@ -2500,7 +2504,6 @@ $('#pop').addEventListener('click',e=>{
   if(a==='maps'){hidePop();return;}
   e.preventDefault();hidePop();
   if(rsOpen&&(a==='prop'||a==='desc'||a==='ficha')){closeSum();setTimeout(()=>{if(a==='ficha')openClient(dni);else{if(a==='prop'){initProp(dni,0);location.hash='propuesta';}else{initDesc(dni,0);location.hash='descuento';}window.scrollTo(0,0);}},90);return;}
-  if(a==='gest'){const was=!!gest[dni];toggleGest(dni);rerenderList();toast(was?'Marca de gestión quitada.':'Gestión marcada.',()=>{toggleGest(dni);rerenderList();});}
   if(a==='prop'){initProp(dni,0);location.hash='propuesta';window.scrollTo(0,0);}
   if(a==='desc'){initDesc(dni,0);location.hash='descuento';window.scrollTo(0,0);}
   if(a==='ficha')openClient(dni);
@@ -2729,7 +2732,7 @@ function pyItems(){
     if(pySort==='cont')L.sort((a,b)=>b.c-a.c);else if(pySort==='pago')L.sort((a,b)=>b.p-a.p);else if(pySort==='dist')L.sort((a,b)=>a.dist.localeCompare(b.dist,'es')||a.nm.localeCompare(b.nm,'es'));else if(pySort==='nom')L.sort((a,b)=>a.nm.localeCompare(b.nm,'es'));
     return L.map(x=>'<article class="pcl"><header><div class="nm">'+esc(x.nm)+'</div><div class="mt">'+esc(x.dist||'Sin distrito')+', DNI '+esc(x.dni)+'</div></header>'+pyBar(x.dni)+x.rows.map(r=>pyCard(r.it,r.i)).join('')+pyFoot(x.dni)+'</article>').join('');};
   box.innerHTML=(show.length?show.map(g=>'<section class="pyg'+(pyShut[g.id]?' shut':'')+'" style="--gc:'+col(g.id)+'"><h3><button type="button" data-py="grp" data-g="'+g.id+'" aria-expanded="'+!pyShut[g.id]+'"><span>'+esc(g.name)+'</span><small data-g="'+g.id+'">'+pyGS(g)+'</small><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>'+(pyShut[g.id]?'':clients(g))+'</section>').join(''):'<p class="hint pye">No hay clientes en esta clasificación.</p>')+
-    '<div class="pyact">'+(pyGroups(true).length?'<button type="button" class="btn solid" data-py="xlsx">Descargar Excel</button><button type="button" class="btn" data-py="share">Compartir</button>':'')+'</div><p class="hint" id="ymsg" role="status">'+(pyGroups(true).length?'El Excel incluye los pendientes con monto de pago.':'')+'</p><button type="button" class="pyrm" data-py="clear" id="yclr">Vaciar lista</button>';
+    '<div class="pyact">'+(pyGroups(true).length?'<button type="button" class="btn solid" data-py="xlsx">Descargar Excel</button>':'')+'</div><p class="hint" id="ymsg" role="status">'+(pyGroups(true).length?'El Excel incluye los pendientes con monto de pago.':'')+'</p><button type="button" class="pyrm" data-py="clear" id="yclr">Vaciar lista</button>';
 }
 function pySum(){
   const box=$('#ysum');if(!box)return;
@@ -2861,6 +2864,7 @@ function celebrate(nm,monto,cont){
 }
 function route(){
   hidePop();
+  if(location.hash==='#propuesta'||location.hash==='#descuento')hideToast();
   if(rsOpen){rsOpen=false;rsRender();}
   if(plOpen){plOpen=false;payq='';plRender(false);}
   const fich=location.hash==='#ficha'&&state.sel&&state.clients.length>0;
@@ -3341,7 +3345,7 @@ document.addEventListener('click',e=>{
 });
 /* ---------- cargar archivo ---------- */
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-function periodOf(name){const t=String(name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace('setiembre','septiembre');const m=MESES.findIndex(x=>t.includes(x)),y=/20\d\d/.exec(t);return m>=0&&y?y[0]+'-'+(m+1):null;}
+function periodOf(name){const t=String(name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace('setiembre','septiembre');const m=MESES.findIndex(x=>t.includes(x));if(m<0)return null;const y=new RegExp(MESES[m]+'(?:[\\s_.\\-]|del?(?![a-z]))*(20\\d\\d|\\d\\d)(?!\\d)').exec(t)||/(?<!\d)(20\d\d)(?!\d)/.exec(t);return {m:m+1,y:y?(+y[1])%100:null};}
 async function handleFile(f){
   if(!f)return;
   note('Leyendo «'+f.name+'»…');
@@ -3360,7 +3364,7 @@ async function handleFile(f){
       if(replaced){
         nRepl++;
         const old=store.list[i],pa=periodOf(old.fileName),pb=periodOf(f.name);let nm;
-        if(pa&&pb)nm=pa!==pb;
+        if(pa&&pb)nm=pa.m!==pb.m||(pa.y!=null&&pb.y!=null&&pa.y!==pb.y);
         else{const ops=new Set(old.credits.map(c=>String(c.op)));const com=list.filter(c=>ops.has(String(c.op))).length;nm=com<list.length*0.5;}
         if(nm){
           nuevoMes=true;
@@ -3380,9 +3384,9 @@ async function handleFile(f){
     const tot=credits.length;
     if(pick){
       const dos=state.clients.filter(c=>c.credits.length>1).length;$('#carteras').hidden=true;paintHeader();
-      note((multi?'Se cargaron '+groups.size+' carteras de gestores ('+tot+' créditos). En uso: '+(state.meta.all?'todos los gestores':short(state.meta.owner))+', '+state.clients.length+' clientes.':(nRepl?'Cartera de '+short(state.meta.owner)+' actualizada: ':'Se agregó la cartera de '+short(state.meta.owner)+': ')+tot+' créditos de '+state.clients.length+' clientes'+(dos?' ('+dos+' con más de un crédito)':'')+'.')+(nuevoMes?' Es un mes nuevo: se limpiaron las marcas, los pagos y la proyección del mes anterior.':'')+(state.persisted?'':' No se pudo guardar en este navegador: tendrá que cargarlo cada vez.'));
+      note((multi?'Se cargaron '+groups.size+' carteras de gestores ('+tot+' créditos). En uso: '+(state.meta.all?'todos los gestores':short(state.meta.owner))+', '+state.clients.length+' clientes.':(nRepl?'Cartera de '+short(state.meta.owner)+' actualizada: ':'Se agregó la cartera de '+short(state.meta.owner)+': ')+tot+' créditos de '+state.clients.length+' clientes'+(dos?' ('+dos+' con más de un crédito)':'')+'.')+(nuevoMes?' Es un mes nuevo: se limpiaron los pagos y la proyección del mes anterior.':'')+(state.persisted?'':' No se pudo guardar en este navegador: tendrá que cargarlo cada vez.'));
     }else{
-      note('Se cargaron '+groups.size+' carteras de gestores ('+tot+' créditos). '+(ROLE.r==='admin'?'Genere los accesos en el panel del administrador.':'Elija su usuario en la lista.')+(nuevoMes?' Es un mes nuevo: se limpiaron las marcas, los pagos y la proyección del mes anterior.':''));
+      note('Se cargaron '+groups.size+' carteras de gestores ('+tot+' créditos). '+(ROLE.r==='admin'?'Genere los accesos en el panel del administrador.':'Elija su usuario en la lista.')+(nuevoMes?' Es un mes nuevo: se limpiaron los pagos y la proyección del mes anterior.':''));
       if(ROLE.r!=='admin'){renderCarteras();lockStatus();$('#carteras').hidden=false;}paintHeader();
     }
     location.hash=(ROLE.r==='admin'&&!pick)?'admin':'';route();
